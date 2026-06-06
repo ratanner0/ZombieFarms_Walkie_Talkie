@@ -1,0 +1,28 @@
+{
+  "name": "eventcomms-desktop",
+  "version": "1.0.0",
+  "description": "EventComms Desktop Admin Application",
+  "main": "main.js",
+  "scripts": {
+    "start": "electron .",
+    "build": "electron-builder"
+  },
+  "build": {
+    "appId": "com.eventcomms.desktop",
+    "productName": "EventComms",
+    "win": {
+      "target": "nsis"
+    },
+    "files": [
+      "**/*",
+      "!node_modules/.cache"
+    ]
+  },
+  "dependencies": {
+    "electron": "^28.0.0",
+    "socket.io-client": "^4.6.0"
+  },
+  "devDependencies": {
+    "electron-builder": "^24.0.0"
+  }
+}

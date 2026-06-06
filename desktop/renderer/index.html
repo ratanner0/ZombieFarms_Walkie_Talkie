@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Zombie Farms — Login</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+
+<body class="login-page" id="loginBody">
+
+  <!-- Overlay sits behind the card but above the background image -->
+  <div class="login-overlay"></div>
+
+  <div class="login-container">
+
+    <div class="login-logo">
+      <h1>Zombie Farms</h1>
+      <p>Staff Communication System</p>
+    </div>
+
+    <div class="login-card">
+      <h2>Administrator Login</h2>
+
+      <div class="form-group">
+        <label for="serverAddress">Server Address</label>
+        <input
+          type="text"
+          id="serverAddress"
+          placeholder="192.168.1.x"
+          autocomplete="off"
+        />
+        <span class="form-hint">
+          IP address of the server machine. Use localhost if this IS the server.
+        </span>
+      </div>
+
+      <div class="form-group">
+        <label for="username">Username</label>
+        <input
+          type="text"
+          id="username"
+          placeholder="admin"
+          autocomplete="off"
+        />
+      </div>
+
+      <div class="form-group">
+        <label for="password">Password</label>
+        <input
+          type="password"
+          id="password"
+          placeholder="••••••••"
+        />
+      </div>
+
+      <div id="loginError" class="error-message hidden"></div>
+
+      <button id="loginBtn" class="btn btn-primary btn-full">
+        Sign In
+      </button>
+    </div>
+
+  </div>
+
+  <script>
+    // ── Set background image using absolute file path ──────────
+    // This bypasses any CSS path resolution issues in Electron.
+    // Adjust the drive letter if your project is not on C:\
+    const logoPath = 'C:/Users/ratan/OneDrive/Desktop/ZombieFarms_WalkieTalkie/desktop/ZFLogo.jpg';
+    document.getElementById('loginBody').style.backgroundImage =
+      `url('file:///${logoPath}')`;
+
+    // ── Pre-fill server address if previously saved ────────────
+    const saved = localStorage.getItem('serverAddress');
+    document.getElementById('serverAddress').value = saved || 'localhost';
+
+    // ── Login handler ──────────────────────────────────────────
+    document.getElementById('loginBtn').addEventListener('click', async () => {
+      const serverAddress = document.getElementById('serverAddress').value.trim();
+      const username      = document.getElementById('username').value.trim();
+      const password      = document.getElementById('password').value;
+      const errorDiv      = document.getElementById('loginError');
+      const loginBtn      = document.getElementById('loginBtn');
+
+      if (!serverAddress || !username || !password) {
+        errorDiv.textContent = 'Please fill in all fields.';
+        errorDiv.classList.remove('hidden');
+        return;
+      }
+
+      loginBtn.textContent = 'Signing in...';
+      loginBtn.disabled    = true;
+      errorDiv.classList.add('hidden');
+
+      try {
+        const response = await fetch(`http://${serverAddress}:3000/auth/login`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ username, password }),
+        });
+
+        const data = await response.json();
+
+        if (!response.ok) throw new Error(data.error || 'Login failed.');
+        if (data.user.role !== 'admin') {
+          throw new Error('Desktop app is for administrators only.');
+        }
+
+        localStorage.setItem('serverAddress', serverAddress);
+        localStorage.setItem('authToken',     data.token);
+        localStorage.setItem('currentUser',   JSON.stringify(data.user));
+
+        window.electronAPI.navigate('app');
+
+      } catch (err) {
+        errorDiv.textContent = err.message;
+        errorDiv.classList.remove('hidden');
+        loginBtn.textContent = 'Sign In';
+        loginBtn.disabled    = false;
+      }
+    });
+
+    document.getElementById('password').addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') document.getElementById('loginBtn').click();
+    });
+  </script>
+
+</body>
+</html>

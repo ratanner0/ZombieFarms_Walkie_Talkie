@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Zombie Farms — Admin Console</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body class="app-page">
+
+  <!-- ── Top Bar ─────────────────────────────────────── -->
+  <header class="topbar">
+    <div class="topbar-left">
+      <span class="topbar-logo">📡 Zombie Farms</span>
+      <span id="connectionStatus" class="status-badge status-connecting">
+        Connecting...
+      </span>
+    </div>
+
+    <div class="topbar-center">
+      <!-- PTT Controls — shown once audio is ready -->
+      <div id="pttControls" class="ptt-controls hidden">
+
+        <select id="pttChannel" class="channel-select">
+          <option value="all">📢 All Channels</option>
+          <option value="1">🔵 Front End</option>
+          <option value="2">🟢 Back End</option>
+          <option value="3">🔴 Management</option>
+        </select>
+
+        <button id="pttBtn" class="btn btn-ptt">
+          🎙️ Hold to Talk
+        </button>
+
+        <button id="monitorMuteBtn" class="btn btn-monitor-mute">
+          🔊 Monitor On
+        </button>
+
+      </div>
+
+      <!-- Shown while audio is initializing -->
+      <span id="audioStatus" class="audio-status-label">
+        🎙️ Initializing microphone...
+      </span>
+    </div>
+
+    <div class="topbar-right">
+      <span id="adminName" class="admin-name"></span>
+
+      <!-- ── ADD USER BUTTON ───────────────────────────── -->
+      <button id="addUserBtn" class="btn btn-add-user" onclick="openAddUserModal()">
+        ＋ Add User
+      </button>
+
+      <button id="emergencyBtn" class="btn btn-emergency">
+        🚨 Emergency Mute All
+      </button>
+      <button id="unmuteAllBtn" class="btn btn-success hidden">
+        ✅ Clear Emergency
+      </button>
+      <button id="logoutBtn" class="btn btn-ghost">Logout</button>
+    </div>
+  </header>
+
+  <!-- ── Main Layout ─────────────────────────────────── -->
+  <div class="app-layout">
+
+    <!-- Left: User list -->
+    <div class="users-panel">
+      <div class="users-header">
+        <h3 class="panel-title">Staff</h3>
+        <span id="onlineCount" class="online-count">0 online</span>
+      </div>
+      <div id="userList" class="user-list">
+        <div class="user-list-empty">Waiting for connections...</div>
+      </div>
+    </div>
+
+    <!-- Right: Channel panels + Map -->
+    <div class="channels-panel">
+      <h3 class="panel-title">Channels</h3>
+
+      <div class="channel-card" id="channel-1">
+        <div class="channel-header">
+          <span class="channel-dot" style="background:#4A90D9"></span>
+          <span class="channel-name">Front End</span>
+          <span class="channel-activity hidden">🔊 Active</span>
+        </div>
+        <div class="channel-speaker" id="speaker-channel-1">
+          No active transmission
+        </div>
+      </div>
+
+      <div class="channel-card" id="channel-2">
+        <div class="channel-header">
+          <span class="channel-dot" style="background:#7ED321"></span>
+          <span class="channel-name">Back End</span>
+          <span class="channel-activity hidden">🔊 Active</span>
+        </div>
+        <div class="channel-speaker" id="speaker-channel-2">
+          No active transmission
+        </div>
+      </div>
+
+      <div class="channel-card" id="channel-3">
+        <div class="channel-header">
+          <span class="channel-dot" style="background:#D0021B"></span>
+          <span class="channel-name">Management</span>
+          <span class="channel-activity hidden">🔊 Active</span>
+        </div>
+        <div class="channel-speaker" id="speaker-channel-3">
+          No active transmission
+        </div>
+      </div>
+
+      <div class="map-placeholder">
+        <p>🗺️ Trail Map</p>
+        <p class="map-hint">Map upload available in Phase 5</p>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- ════════════════════════════════════════════════════
+       ADD USER MODAL
+       ════════════════════════════════════════════════════ -->
+  <div id="addUserOverlay" class="modal-overlay hidden" onclick="handleOverlayClick(event)">
+    <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+
+      <!-- Modal header -->
+      <div class="modal-header">
+        <h2 id="modalTitle" class="modal-title">Add New User</h2>
+        <button class="modal-close-btn" onclick="closeAddUserModal()" aria-label="Close">✕</button>
+      </div>
+
+      <!-- Form body -->
+      <div class="modal-body">
+
+        <div class="modal-form-row">
+          <div class="modal-form-group">
+            <label class="modal-label" for="mu-display">Display Name <span class="modal-required">*</span></label>
+            <input class="modal-input" id="mu-display" type="text" placeholder="e.g. Jane Smith" autocomplete="off" />
+          </div>
+          <div class="modal-form-group">
+            <label class="modal-label" for="mu-username">Username <span class="modal-required">*</span></label>
+            <input class="modal-input" id="mu-username" type="text" placeholder="e.g. jsmith" autocomplete="off" />
+          </div>
+        </div>
+
+        <div class="modal-form-row">
+          <div class="modal-form-group">
+            <label class="modal-label" for="mu-password">Password <span class="modal-required">*</span></label>
+            <input class="modal-input" id="mu-password" type="password" placeholder="Min. 6 characters" autocomplete="new-password" />
+          </div>
+          <div class="modal-form-group">
+            <label class="modal-label" for="mu-role">Role <span class="modal-required">*</span></label>
+            <select class="modal-select" id="mu-role" onchange="handleRoleChange()">
+              <option value="staff">Staff</option>
+              <option value="management">Management</option>
+              <option value="admin">Admin</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="modal-form-group" id="mu-channel-group">
+          <label class="modal-label" for="mu-channel">
+            Assign to Channel <span class="modal-required">*</span>
+            <span class="modal-label-hint">(required for Staff)</span>
+          </label>
+          <select class="modal-select" id="mu-channel">
+            <option value="">— select a channel —</option>
+            <option value="1">🔵 Front End</option>
+            <option value="2">🟢 Back End</option>
+            <option value="3">🔴 Management</option>
+          </select>
+        </div>
+
+        <!-- ADD THIS BLOCK -->
+        <div class="modal-form-group">
+          <label class="modal-label" for="mu-marker">
+            Map Marker Number
+            <span class="modal-label-hint">(optional — used for trail map)</span>
+          </label>
+          <input class="modal-input" id="mu-marker" type="number" min="1" placeholder="e.g. 4" autocomplete="off" />
+        </div>
+        <!-- END ADD -->
+
+        <!-- Status message area -->
+        <div id="mu-status" class="modal-status hidden"></div>
+
+      </div>
+
+      <!-- Modal footer -->
+      <div class="modal-footer">
+        <button class="btn btn-ghost" onclick="closeAddUserModal()">Cancel</button>
+        <button class="btn btn-primary" id="mu-submit-btn" onclick="submitNewUser()">
+          Create User
+        </button>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- Load socket.io from node_modules, then audio engine, then app logic -->
+  <script src="../node_modules/socket.io-client/dist/socket.io.js"></script>
+  <script src="audio.js"></script>
+  <script src="app.js"></script>
+  <script src="addUser.js"></script>
+</body>
+</html>
