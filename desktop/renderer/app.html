@@ -7,10 +7,10 @@
 </head>
 <body class="app-page">
 
-  <!-- ── Top Bar ─────────────────────────────────────── -->
+  <!-- ── Top Bar ─────────────────────────────────────────── -->
   <header class="topbar">
     <div class="topbar-left">
-      <span class="topbar-logo">📡 Zombie Farms</span>
+      <span class="topbar-logo">🏡 Zombie Farms</span>
       <span id="connectionStatus" class="status-badge status-connecting">
         Connecting...
       </span>
@@ -21,7 +21,7 @@
       <div id="pttControls" class="ptt-controls hidden">
 
         <select id="pttChannel" class="channel-select">
-          <option value="all">📢 All Channels</option>
+          <option value="all">🟠 All Channels</option>
           <option value="1">🔵 Front End</option>
           <option value="2">🟢 Back End</option>
           <option value="3">🔴 Management</option>
@@ -46,22 +46,27 @@
     <div class="topbar-right">
       <span id="adminName" class="admin-name"></span>
 
-      <!-- ── ADD USER BUTTON ───────────────────────────── -->
+      <!-- Add User button -->
       <button id="addUserBtn" class="btn btn-add-user" onclick="openAddUserModal()">
         ＋ Add User
+      </button>
+
+      <!-- ── MANAGE USERS BUTTON (new) ──────────────────────── -->
+      <button id="manageUsersBtn" class="btn btn-manage-users" onclick="openManageUsersModal()">
+        👥 Manage Users
       </button>
 
       <button id="emergencyBtn" class="btn btn-emergency">
         🚨 Emergency Mute All
       </button>
       <button id="unmuteAllBtn" class="btn btn-success hidden">
-        ✅ Clear Emergency
+        ✓ Clear Emergency
       </button>
       <button id="logoutBtn" class="btn btn-ghost">Logout</button>
     </div>
   </header>
 
-  <!-- ── Main Layout ─────────────────────────────────── -->
+  <!-- ── Main Layout ─────────────────────────────────────── -->
   <div class="app-layout">
 
     <!-- Left: User list -->
@@ -83,7 +88,7 @@
         <div class="channel-header">
           <span class="channel-dot" style="background:#4A90D9"></span>
           <span class="channel-name">Front End</span>
-          <span class="channel-activity hidden">🔊 Active</span>
+          <span class="channel-activity hidden">🎙 Active</span>
         </div>
         <div class="channel-speaker" id="speaker-channel-1">
           No active transmission
@@ -94,7 +99,7 @@
         <div class="channel-header">
           <span class="channel-dot" style="background:#7ED321"></span>
           <span class="channel-name">Back End</span>
-          <span class="channel-activity hidden">🔊 Active</span>
+          <span class="channel-activity hidden">🎙 Active</span>
         </div>
         <div class="channel-speaker" id="speaker-channel-2">
           No active transmission
@@ -105,7 +110,7 @@
         <div class="channel-header">
           <span class="channel-dot" style="background:#D0021B"></span>
           <span class="channel-name">Management</span>
-          <span class="channel-activity hidden">🔊 Active</span>
+          <span class="channel-activity hidden">🎙 Active</span>
         </div>
         <div class="channel-speaker" id="speaker-channel-3">
           No active transmission
@@ -120,19 +125,17 @@
 
   </div>
 
-  <!-- ════════════════════════════════════════════════════
-       ADD USER MODAL
-       ════════════════════════════════════════════════════ -->
+  <!-- ────────────────────────────────────────────────────────
+       ADD USER MODAL (existing — unchanged)
+       ──────────────────────────────────────────────────────── -->
   <div id="addUserOverlay" class="modal-overlay hidden" onclick="handleOverlayClick(event)">
     <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
 
-      <!-- Modal header -->
       <div class="modal-header">
         <h2 id="modalTitle" class="modal-title">Add New User</h2>
         <button class="modal-close-btn" onclick="closeAddUserModal()" aria-label="Close">✕</button>
       </div>
 
-      <!-- Form body -->
       <div class="modal-body">
 
         <div class="modal-form-row">
@@ -174,7 +177,6 @@
           </select>
         </div>
 
-        <!-- ADD THIS BLOCK -->
         <div class="modal-form-group">
           <label class="modal-label" for="mu-marker">
             Map Marker Number
@@ -182,14 +184,11 @@
           </label>
           <input class="modal-input" id="mu-marker" type="number" min="1" placeholder="e.g. 4" autocomplete="off" />
         </div>
-        <!-- END ADD -->
 
-        <!-- Status message area -->
         <div id="mu-status" class="modal-status hidden"></div>
 
       </div>
 
-      <!-- Modal footer -->
       <div class="modal-footer">
         <button class="btn btn-ghost" onclick="closeAddUserModal()">Cancel</button>
         <button class="btn btn-primary" id="mu-submit-btn" onclick="submitNewUser()">
@@ -200,10 +199,56 @@
     </div>
   </div>
 
+  <!-- ────────────────────────────────────────────────────────
+       MANAGE USERS MODAL (new)
+       ──────────────────────────────────────────────────────── -->
+  <div id="manageUsersOverlay" class="modal-overlay hidden" onclick="handleManageUsersOverlayClick(event)">
+    <div class="modal-card modal-card-wide" role="dialog" aria-modal="true" aria-labelledby="mu2-title">
+
+      <!-- Header -->
+      <div class="modal-header">
+        <h2 id="mu2-title" class="modal-title">Manage Users</h2>
+        <div class="mu2-header-actions">
+          <button class="mu2-btn mu2-btn-refresh" onclick="refreshUserList()">↻ Refresh</button>
+          <button class="modal-close-btn" onclick="closeManageUsersModal()" aria-label="Close">✕</button>
+        </div>
+      </div>
+
+      <!-- Status bar -->
+      <div id="mu2-status" class="modal-status hidden"></div>
+
+      <!-- Table -->
+      <div class="mu2-table-wrapper">
+        <table class="mu2-table">
+          <thead>
+            <tr>
+              <th>User</th>
+              <th>Role</th>
+              <th>Channel</th>
+              <th>Status</th>
+              <th>Password</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody id="mu2-tbody">
+            <tr><td colspan="6" class="mu2-loading">Loading…</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <!-- Footer -->
+      <div class="modal-footer">
+        <button class="btn btn-ghost" onclick="closeManageUsersModal()">Close</button>
+      </div>
+
+    </div>
+  </div>
+
   <!-- Load socket.io from node_modules, then audio engine, then app logic -->
   <script src="../node_modules/socket.io-client/dist/socket.io.js"></script>
   <script src="audio.js"></script>
   <script src="app.js"></script>
   <script src="addUser.js"></script>
+  <script src="manageUsers.js"></script>
 </body>
 </html>

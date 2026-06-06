@@ -1,5 +1,5 @@
 /* ============================================
-   styles.css — Zombie Farms Walkie Talkie
+   styles.css â Zombie Farms Walkie Talkie
    ============================================ */
 
 * {
@@ -251,7 +251,7 @@ body {
 }
 
 /* =============================================
-   USERS PANEL — LEFT
+   USERS PANEL â LEFT
    ============================================= */
 
 .users-panel {
@@ -368,7 +368,7 @@ body {
 .btn-unmute:hover { background: rgba(126,211,33,0.4); }
 
 /* =============================================
-   CHANNELS PANEL — RIGHT
+   CHANNELS PANEL â RIGHT
    ============================================= */
 
 .channels-panel {
@@ -462,7 +462,7 @@ body {
 .map-hint { font-size: 12px; }
 
 /* =============================================
-   PTT CONTROLS — TOP BAR
+   PTT CONTROLS â TOP BAR
    ============================================= */
 
 .ptt-controls {
@@ -526,7 +526,7 @@ body {
 }
 
 
-  /* ── User Management Panel ─────────────────────────────────── */
+  /* ââ User Management Panel âââââââââââââââââââââââââââââââââââ */
   #ump-panel {
     background:    #1e1e2e;
     border-radius: 12px;
@@ -681,7 +681,7 @@ body {
   to   { transform: translateY(0);    opacity: 1; }
 }
 
-/* ── Header ── */
+/* ââ Header ââ */
 .modal-header {
   display:         flex;
   align-items:     center;
@@ -715,7 +715,7 @@ body {
   background: rgba(255, 255, 255, 0.07);
 }
 
-/* ── Body ── */
+/* ââ Body ââ */
 .modal-body {
   padding: 20px 24px;
   display: flex;
@@ -787,7 +787,7 @@ body {
   pointer-events: none;
 }
 
-/* ── Status message ── */
+/* ââ Status message ââ */
 .modal-status {
   padding:       10px 14px;
   border-radius: 6px;
@@ -807,7 +807,7 @@ body {
   color:      #ff8080;
 }
 
-/* ── Footer ── */
+/* ââ Footer ââ */
 .modal-footer {
   display:         flex;
   justify-content: flex-end;
@@ -817,3 +817,279 @@ body {
   border-top:      1px solid var(--border);
 }
 
+
+
+/* =============================================
+   MANAGE USERS BUTTON (topbar)
+   ============================================= */
+
+.btn-manage-users {
+  background:  transparent;
+  color:       var(--accent-orange);
+  border:      1px solid var(--accent-orange);
+  font-size:   13px;
+  padding:     6px 14px;
+  transition:  background 0.2s, color 0.2s;
+}
+
+.btn-manage-users:hover {
+  background: var(--accent-orange);
+  color:      #1a1a2e;
+}
+
+/* =============================================
+   MANAGE USERS MODAL — wide card variant
+   ============================================= */
+
+/* Wider card so the table has room to breathe */
+.modal-card-wide {
+  width:     860px;
+  max-width: calc(100vw - 40px);
+  max-height: calc(100vh - 60px);
+  display:   flex;
+  flex-direction: column;
+}
+
+/* Header row — title on left, Refresh + Close on right */
+.mu2-header-actions {
+  display:     flex;
+  align-items: center;
+  gap:         10px;
+}
+
+/* ── Table wrapper — scrollable body ── */
+.mu2-table-wrapper {
+  overflow-y:  auto;
+  flex:        1;
+  padding:     0 24px;
+  /* Fade top/bottom edges so scroll is obvious */
+  mask-image:  linear-gradient(
+    to bottom,
+    transparent 0px,
+    black 12px,
+    black calc(100% - 12px),
+    transparent 100%
+  );
+}
+
+/* ── Table ── */
+.mu2-table {
+  width:           100%;
+  border-collapse: collapse;
+  font-size:       13px;
+  margin:          12px 0;
+}
+
+.mu2-table thead th {
+  background:     var(--bg-card);
+  color:          var(--text-muted);
+  font-size:      11px;
+  font-weight:    700;
+  text-transform: uppercase;
+  letter-spacing: 0.7px;
+  padding:        8px 12px;
+  text-align:     left;
+  position:       sticky;
+  top:            0;
+  border-bottom:  1px solid var(--border);
+}
+
+.mu2-table tbody tr { border-bottom: 1px solid var(--border); }
+.mu2-table tbody tr:last-child { border-bottom: none; }
+
+.mu2-table tbody td {
+  padding:        10px 12px;
+  vertical-align: middle;
+}
+
+/* Hover highlight */
+.mu2-row:hover td { background: rgba(255,255,255,0.03); }
+
+/* Inactive rows dimmed */
+.mu2-row-inactive { opacity: 0.5; }
+.mu2-row-inactive:hover { opacity: 0.75; }
+
+/* ── Name cell ── */
+.mu2-name-cell {
+  display:     flex;
+  align-items: center;
+  gap:         10px;
+}
+
+.mu2-avatar {
+  width:          34px;
+  height:         34px;
+  border-radius:  50%;
+  display:        flex;
+  align-items:    center;
+  justify-content: center;
+  font-weight:    700;
+  font-size:      13px;
+  flex-shrink:    0;
+  color:          #fff;
+}
+
+.mu2-display-name {
+  font-weight: 600;
+  font-size:   14px;
+  white-space: nowrap;
+}
+
+.mu2-username {
+  font-size:  12px;
+  color:      var(--text-muted);
+  margin-top: 1px;
+}
+
+/* ── Role badge ── */
+.mu2-role-badge {
+  display:       inline-block;
+  padding:       3px 9px;
+  border-radius: 20px;
+  font-size:     11px;
+  font-weight:   700;
+  letter-spacing: 0.3px;
+  white-space:   nowrap;
+}
+
+/* ── Status text ── */
+.mu2-active   { color: var(--accent-green); font-size: 12px; }
+.mu2-inactive { color: var(--text-muted);   font-size: 12px; }
+
+/* ── Password column ── */
+.mu2-pw-row,
+.mu2-reset-row {
+  display:     flex;
+  align-items: center;
+  gap:         6px;
+  flex-wrap:   wrap;
+}
+
+.mu2-pw-text {
+  font-family:    'Consolas', 'Courier New', monospace;
+  font-size:      13px;
+  color:          var(--accent-orange);
+  letter-spacing: 0.5px;
+  min-width:      80px;
+  word-break:     break-all;
+}
+
+.mu2-pw-input {
+  background:    var(--bg-card);
+  border:        1px solid var(--border);
+  border-radius: 5px;
+  color:         var(--text-primary);
+  font-size:     13px;
+  padding:       4px 8px;
+  width:         120px;
+  outline:       none;
+  font-family:   inherit;
+  transition:    border-color 0.2s;
+}
+
+.mu2-pw-input:focus { border-color: var(--accent-blue); }
+
+/* ── Buttons inside the table ── */
+.mu2-btn {
+  padding:       4px 10px;
+  border-radius: 5px;
+  border:        1px solid transparent;
+  cursor:        pointer;
+  font-size:     12px;
+  font-weight:   600;
+  transition:    opacity 0.15s, background 0.15s;
+  white-space:   nowrap;
+  line-height:   1.4;
+}
+
+.mu2-btn:hover     { opacity: 0.82; }
+.mu2-btn:disabled  { opacity: 0.4; cursor: not-allowed; }
+
+/* Size variant — used in password / reset inline rows */
+.mu2-btn-sm {
+  padding:   3px 8px;
+  font-size: 11px;
+}
+
+/* View password */
+.mu2-btn-view {
+  background: rgba(74, 144, 217, 0.15);
+  color:      var(--accent-blue);
+  border-color: rgba(74, 144, 217, 0.3);
+}
+.mu2-btn-view:hover { background: rgba(74, 144, 217, 0.3); }
+
+/* Reset password */
+.mu2-btn-reset {
+  background:   rgba(245, 166, 35, 0.12);
+  color:        var(--accent-orange);
+  border-color: rgba(245, 166, 35, 0.3);
+}
+.mu2-btn-reset:hover { background: rgba(245, 166, 35, 0.28); }
+
+/* Deactivate */
+.mu2-btn-deactivate {
+  background:   rgba(208, 2, 27, 0.12);
+  color:        #ff6b6b;
+  border-color: rgba(208, 2, 27, 0.3);
+}
+.mu2-btn-deactivate:hover { background: rgba(208, 2, 27, 0.28); }
+
+/* Reactivate */
+.mu2-btn-reactivate {
+  background:   rgba(126, 211, 33, 0.12);
+  color:        var(--accent-green);
+  border-color: rgba(126, 211, 33, 0.3);
+}
+.mu2-btn-reactivate:hover { background: rgba(126, 211, 33, 0.28); }
+
+/* Copy (in password row) */
+.mu2-btn:not([class*="mu2-btn-"]) {
+  background:   rgba(255,255,255,0.07);
+  color:        var(--text-muted);
+  border-color: var(--border);
+}
+
+/* Confirm (save new password) */
+.mu2-btn-confirm {
+  background:   rgba(126, 211, 33, 0.15);
+  color:        var(--accent-green);
+  border-color: rgba(126, 211, 33, 0.3);
+}
+.mu2-btn-confirm:hover { background: rgba(126, 211, 33, 0.3); }
+
+/* Cancel reset */
+.mu2-btn-cancel {
+  background:   rgba(255,255,255,0.06);
+  color:        var(--text-muted);
+  border-color: var(--border);
+}
+.mu2-btn-cancel:hover { color: var(--text-primary); }
+
+/* Refresh button in modal header */
+.mu2-btn-refresh {
+  background:   rgba(255,255,255,0.06);
+  color:        var(--text-muted);
+  border-color: var(--border);
+  padding:      5px 12px;
+  font-size:    12px;
+}
+.mu2-btn-refresh:hover { color: var(--text-primary); border-color: var(--text-muted); }
+
+/* ── Actions column — keep buttons in a row ── */
+.mu2-col-actions {
+  display:   flex;
+  gap:       6px;
+  flex-wrap: wrap;
+}
+
+/* ── Loading / error states ── */
+.mu2-loading,
+.mu2-error {
+  text-align: center;
+  padding:    32px 20px;
+  color:      var(--text-muted);
+  font-size:  14px;
+}
+
+.mu2-error { color: #ff8080; }
